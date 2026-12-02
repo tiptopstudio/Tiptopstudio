@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tip Top Studio — Tailoring & Order Management</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="bg-white w-full max-w-sm p-6 rounded-2xl shadow-xl space-y-4">
+      <div class="text-center">
+        <div class="text-3xl mb-1">✂️</div>
+        <h1 class="text-xl font-extrabold text-slate-900">Tip Top Studio</h1>
+        <p class="text-xs text-slate-500">Owner & Staff Portal</p>
+      </div>
+
+      <div id="login-error" class="hidden bg-rose-50 text-rose-700 text-xs p-2.5 rounded-lg border border-rose-200"></div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-slate-600">Staff / Owner Email</label>
+          <input id="loginEmail" type="email" placeholder="owner@tiptopstudio.com" class="w-full p-2.5 border rounded-lg text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full p-2.5 border rounded-lg text-sm mt-1" />
+        </div>
+        <button onclick="loginUser()" id="loginBtn" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-lg active:bg-slate-700">
+          Sign In to Studio
+        </button>
+      </div>
+      <p class="text-[11px] text-center text-slate-400">Encrypted real-time sync across studio devices</p>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP (SHOWN AFTER LOGIN) ==================== -->
+  <div id="app-container" class="hidden pb-24">
+    <!-- Top App Bar -->
+    <header class="bg-slate-900 text-white p-4 sticky top-0 z-20 shadow-md flex justify-between items-center">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-wide">✂️ Tip Top Studio</h1>
+          <span id="roleBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-600">STAFF</span>
+        </div>
+        <p id="loggedUserLabel" class="text-[11px] text-slate-300">Signed in</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="syncStatus" class="text-[11px] bg-emerald-600 px-2 py-0.5 rounded-full font-medium">● Live</span>
+        <button onclick="logoutUser()" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg">Logout</button>
+      </div>
+    </header>
+
+    <main class="max-w-xl mx-auto p-4 space-y-4">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600">
+            <p class="text-[11px] text-slate-500 uppercase font-bold">Today's Orders</p>
+            <p id="stat-today" class="text-2xl font-extrabold mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+            <p class="text-[11px] text-slate-500 uppercase font-bold">Pending Stitching</p>
+            <p id="stat-pending" class="text-2xl font-extrabold mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-600">
+            <p class="text-[11px] text-slate-500 uppercase font-bold">Ready for Delivery</p>
+            <p id="stat-ready" class="text-2xl font-extrabold mt-1">0</p>
+          </div>
+          <!-- Owner-Only Financial Card -->
+          <div id="owner-finance-card" class="hidden bg-white p-4 rounded-xl shadow-sm border-l-4 border-rose-600">
+            <p class="text-[11px] text-slate-500 uppercase font-bold">Balance Due (₹)</p>
+            <p id="stat-balance" class="text-2xl font-extrabold mt-1">₹0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-slate-800">📅 Upcoming Deliveries</h3>
+            <span class="text-xs text-slate-400">Next 5 Days</span>
+          </div>
+          <div id="upcoming-list" class="space-y-2 text-sm">
+            <p class="text-slate-400 italic text-xs">Loading schedule...</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm">
+          <h3 class="font-bold text-slate-800 mb-3">🧵 Active Tailor Workload</h3>
+          <div id="tailor-workload" class="space-y-2 text-sm">
+            <p class="text-slate-400 italic text-xs">No active stitching assigned.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORDERS -->
+      <section id="tab-orders" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-slate-800">+ New Tailoring Order</h2>
+          
+          <select id="orderCustomer" class="w-full p-2.5 border rounded-lg bg-slate-50 text-sm">
+            <option value="">-- Select Customer --</option>
+          </select>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Order Type</label>
+              <select id="orderType" class="w-full p-2.5 border rounded-lg bg-slate-50 text-sm">
+                <option value="Shop Tailoring">Shop Tailoring</option>
+                <option value="Outside Tailoring">Outside Tailoring</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Garment Details *</label>
+              <input id="orderGarment" type="text" placeholder="e.g. 2 Shirts, 1 Pant" class="w-full p-2.5 border rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Assign Tailor</label>
+              <select id="orderTailorSelect" class="w-full p-2.5 border rounded-lg bg-slate-50 text-sm">
+                <option value="Unassigned">-- Select Tailor --</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Delivery Date *</label>
+              <input id="orderDeliveryDate" type="date" class="w-full p-2.5 border rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Total Bill (₹)</label>
+              <input id="orderTotal" type="number" placeholder="0" class="w-full p-2.5 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-500 uppercase">Advance Paid (₹)</label>
+              <input id="orderAdvance" type="number" placeholder="0" class="w-full p-2.5 border rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <input id="orderNotes" type="text" placeholder="Style instructions (collar, cuff, pocket, fit)" class="w-full p-2.5 border rounded-lg text-sm" />
+
+          <button onclick="addOrder()" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-lg active:bg-slate-700">
+            Save Order
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex gap-2">
+            <select id="filterStatus" onchange="renderOrders()" class="flex-1 text-xs border rounded-lg p-2 bg-white font-semibold">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending Stitching">Pending Stitching</option>
+              <option value="Ready for Delivery">Ready for Delivery</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <select id="filterType" onchange="renderOrders()" class="flex-1 text-xs border rounded-lg p-2 bg-white font-semibold">
+              <option value="ALL">Shop + Outside</option>
+              <option value="Shop Tailoring">Shop Tailoring</option>
+              <option value="Outside Tailoring">Outside Tailoring</option>
+            </select>
+          </div>
+          <div id="orders-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CUSTOMERS & MEASUREMENTS -->
+      <section id="tab-customers" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-slate-800">+ Customer & Measurement Profile</h2>
+          
+          <div class="grid grid-cols-2 gap-2">
+            <input id="custName" type="text" placeholder="Customer Name *" class="w-full p-2.5 border rounded-lg text-sm" />
+            <input id="custPhone" type="tel" placeholder="WhatsApp / Phone *" class="w-full p-2.5 border rounded-lg text-sm" />
+          </div>
+
+          <p class="text-[11px] font-bold text-blue-700 uppercase pt-1">Upper Body (Shirt / Kurta / Coat)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="mLength" type="text" placeholder="Length" class="p-2 border rounded-lg text-sm" />
+            <input id="mChest" type="text" placeholder="Chest" class="p-2 border rounded-lg text-sm" />
+            <input id="mWaist" type="text" placeholder="Stomach" class="p-2 border rounded-lg text-sm" />
+            <input id="mShoulder" type="text" placeholder="Shoulder" class="p-2 border rounded-lg text-sm" />
+            <input id="mSleeve" type="text" placeholder="Sleeve" class="p-2 border rounded-lg text-sm" />
