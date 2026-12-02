@@ -7,82 +7,68 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Tip Top Studio</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-  body{background:#f1f5f9;color:#1e293b;padding-bottom:75px}
-  .hidden{display:none!important}
-  /* Login */
-  #login-screen{min-height:100vh;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px}
-  .login-card{background:#fff;width:100%;max-width:360px;padding:24px;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,.3)}
-  .login-card h1{font-size:22px;text-align:center;color:#0f172a;margin-bottom:4px}
-  .login-card p{font-size:12px;text-align:center;color:#64748b;margin-bottom:18px}
-  /* Header */
-  header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
-  .badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#2563eb;margin-left:6px}
-  .badge.owner{background:#f59e0b;color:#0f172a}
-  .live-dot{font-size:11px;background:#059669;padding:3px 8px;border-radius:99px}
-  .btn-out{background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;margin-left:6px}
-  /* Layout & Cards */
-  main{max-width:540px;margin:0 auto;padding:14px}
-  .card{background:#fff;padding:14px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-  .stat{background:#fff;padding:14px;border-radius:12px;border-left:4px solid #2563eb;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .stat.amber{border-color:#f59e0b}.stat.green{border-color:#10b981}.stat.red{border-color:#e11d48}
-  .stat small{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase}
-  .stat div{font-size:22px;font-weight:800;margin-top:4px}
-  /* Inputs & Buttons */
-  label{display:block;font-size:11px;font-weight:700;color:#475569;margin:8px 0 4px}
-  input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#f8fafc}
-  .btn{width:100%;padding:11px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:14px;margin-top:12px;cursor:pointer}
-  .btn-blue{background:#2563eb}
-  .err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:8px;border-radius:8px;font-size:12px;margin-bottom:10px}
-  /* Order & Customer Items */
-  .item{background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px}
-  .row{display:flex;justify-content:space-between;align-items:center}
-  .tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#dbeafe;color:#1e40af}
-  .tag.out{background:#f3e8ff;color:#6b21a8}
-  .status{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#fef3c7;color:#92400e}
-  .status.ready{background:#d1fae5;color:#065f46}.status.done{background:#e2e8f0;color:#334155}
-  .actions{display:flex;gap:6px;margin-top:10px}
-  .actions button{flex:1;padding:7px 4px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc}
-  .actions .wa{background:#16a34a;color:#fff;border:none}
-  /* Bottom Nav */
-  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:8px 0;z-index:20}
-  nav button{background:none;border:none;color:#64748b;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button.active{color:#2563eb;font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#f1f5f9;color:#1e293b;padding-bottom:78px}
+.hidden{display:none!important}
+#pin-screen{min-height:100vh;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px}
+.pin-card{background:#fff;width:100%;max-width:340px;padding:24px;border-radius:16px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.pin-card h1{font-size:22px;color:#0f172a;margin-bottom:4px}
+.pin-card p{font-size:12px;color:#64748b;margin-bottom:16px}
+.pin-input{font-size:24px;letter-spacing:10px;text-align:center;font-weight:800;padding:12px;border:2px solid #cbd5e1;border-radius:10px;width:100%;margin-bottom:12px}
+header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#2563eb;margin-left:6px}
+.badge.owner{background:#f59e0b;color:#0f172a}
+.live{font-size:11px;background:#059669;padding:3px 8px;border-radius:99px}
+.lock-btn{background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;margin-left:6px}
+main{max-width:540px;margin:0 auto;padding:14px}
+.card{background:#fff;padding:14px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:#fff;padding:14px;border-radius:12px;border-left:4px solid #2563eb;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stat.amber{border-color:#f59e0b}.stat.green{border-color:#10b981}.stat.red{border-color:#e11d48}
+.stat small{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase}
+.stat div{font-size:22px;font-weight:800;margin-top:4px}
+label{display:block;font-size:11px;font-weight:700;color:#475569;margin:8px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#f8fafc}
+.btn{width:100%;padding:11px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;font-size:14px;margin-top:12px;cursor:pointer}
+.btn-blue{background:#2563eb}
+.item{background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#dbeafe;color:#1e40af}
+.tag.out{background:#f3e8ff;color:#6b21a8}
+.st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#fef3c7;color:#92400e}
+.st.ready{background:#d1fae5;color:#065f46}.st.done{background:#e2e8f0;color:#334155}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts button{flex:1;padding:7px 4px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc}
+.acts .wa{background:#16a34a;color:#fff;border:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:8px 0;z-index:20}
+nav button{background:none;border:none;color:#64748b;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.active{color:#2563eb;font-weight:800}
 </style>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 </head>
 <body>
 
-<div id="login-screen">
-  <div class="login-card">
+<div id="pin-screen">
+  <div class="pin-card">
     <h1>✂️ Tip Top Studio</h1>
-    <p>Owner & Staff Portal</p>
-    <div id="login-err" class="err hidden"></div>
-    <label>Email</label>
-    <input id="email" type="email" placeholder="owner@tiptopstudio.com">
-    <label>Password</label>
-    <input id="pass" type="password" placeholder="••••••••">
-    <button class="btn" id="loginBtn" onclick="doLogin()">Sign In to Studio</button>
+    <p>Enter 4-Digit Shop PIN<br><small>(Owner: 1234 • Staff: 0000)</small></p>
+    <input id="pinBox" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <button class="btn" onclick="unlock()">Unlock Studio</button>
+    <p id="pinErr" style="color:#e11d48;margin-top:8px;margin-bottom:0" class="hidden">Wrong PIN. Try again.</p>
   </div>
 </div>
 
 <div id="app" class="hidden">
   <header>
-    <div>
-      <strong style="font-size:16px">✂️ Tip Top Studio</strong><span id="roleBadge" class="badge">STAFF</span>
-      <div id="userLabel" style="font-size:11px;color:#94a3b8"></div>
-    </div>
-    <div>
-      <span class="live-dot">● Live</span>
-      <button class="btn-out" onclick="doLogout()">Logout</button>
-    </div>
+    <div><strong style="font-size:16px">✂️ Tip Top Studio</strong><span id="roleBadge" class="badge">STAFF</span></div>
+    <div><span id="syncDot" class="live">● Live</span><button class="lock-btn" onclick="lockApp()">Lock</button></div>
   </header>
 
   <main>
-    <!-- DASHBOARD -->
     <section id="tab-dash">
-      <div class="grid2" style="margin-bottom:12px">
+      <div class="g2" style="margin-bottom:12px">
         <div class="stat"><small>Today's Orders</small><div id="st-today">0</div></div>
         <div class="stat amber"><small>Pending Stitching</small><div id="st-pend">0</div></div>
         <div class="stat green"><small>Ready for Delivery</small><div id="st-ready">0</div></div>
@@ -98,68 +84,68 @@
       </div>
     </section>
 
-    <!-- ORDERS -->
     <section id="tab-orders" class="hidden">
       <div class="card">
         <strong>+ New Tailoring Order</strong>
         <label>Customer *</label>
         <select id="oCust"><option value="">-- Select Customer --</option></select>
-        <div class="grid2">
-          <div><label>Order Type</label><select id="oType"><option>Shop Tailoring</option><option>Outside Tailoring</option></select></div>
-          <div><label>Garment *</label><input id="oGarment" placeholder="2 Shirts, 1 Pant"></div>
+        <div class="g2">
+          <div><label>Order Source</label><select id="oType"><option>Shop Tailoring</option><option>Outside Tailoring</option></select></div>
+          <div><label>Outfit Category *</label><select id="oCat"><option>Kurta Payjama</option><option>Indo-Western</option><option>Sherwani</option><option>Modi Jacket</option><option>Pant Shirt</option><option>Designer Piece</option></select></div>
         </div>
-        <div class="grid2">
+        <label>Order Details *</label>
+        <input id="oGarment" placeholder="e.g. Raw Silk Sherwani + Stole">
+        <div class="g2">
           <div><label>Assign Tailor</label><select id="oTailor"><option value="Unassigned">-- Select Tailor --</option></select></div>
           <div><label>Delivery Date *</label><input id="oDate" type="date"></div>
         </div>
-        <div class="grid2">
+        <div class="g2">
           <div><label>Total Bill (₹)</label><input id="oTotal" type="number" placeholder="0"></div>
           <div><label>Advance (₹)</label><input id="oAdv" type="number" placeholder="0"></div>
         </div>
-        <label>Style Notes</label>
-        <input id="oNotes" placeholder="Collar, cuff, fit notes">
+        <label>Design & Style Notes</label>
+        <input id="oNotes" placeholder="Embroidery, buttons, collar, piping...">
         <button class="btn" onclick="saveOrder()">Save Order</button>
       </div>
-      <div class="grid2" style="margin-bottom:10px">
+      <div class="g2" style="margin-bottom:10px">
         <select id="fStat" onchange="drawOrders()"><option value="ALL">All Statuses</option><option>Pending Stitching</option><option>Ready for Delivery</option><option>Delivered</option></select>
         <select id="fType" onchange="drawOrders()"><option value="ALL">Shop + Outside</option><option>Shop Tailoring</option><option>Outside Tailoring</option></select>
       </div>
       <div id="orders-list"></div>
     </section>
 
-    <!-- CUSTOMERS -->
     <section id="tab-cust" class="hidden">
       <div class="card">
-        <strong>+ Add Customer & Measurements</strong>
-        <div class="grid2">
-          <div><label>Name *</label><input id="cName" placeholder="Full Name"></div>
-          <div><label>Phone *</label><input id="cPhone" type="tel" placeholder="10-digit number"></div>
+        <strong>+ Customer & Ethnic/Formal Measurements</strong>
+        <div class="g2">
+          <div><label>Name *</label><input id="cName" placeholder="Customer Name"></div>
+          <div><label>WhatsApp / Phone *</label><input id="cPhone" type="tel" placeholder="10-digit number"></div>
         </div>
-        <label style="color:#1d4ed8">Upper Body (Inches)</label>
-        <div class="grid3">
-          <input id="mL" placeholder="Length"><input id="mC" placeholder="Chest"><input id="mW" placeholder="Waist">
-          <input id="mSh" placeholder="Shoulder"><input id="mSl" placeholder="Sleeve"><input id="mNk" placeholder="Collar">
+        <label style="color:#1d4ed8">Upper / Kurta / Sherwani / Jacket (Inches)</label>
+        <div class="g3">
+          <input id="mL" placeholder="Length"><input id="mC" placeholder="Chest"><input id="mW" placeholder="Stomach">
+          <input id="mH" placeholder="Hip"><input id="mSh" placeholder="Shoulder"><input id="mSl" placeholder="Sleeve">
+          <input id="mNk" placeholder="Collar/Neck"><input id="mArm" placeholder="Armhole"><input id="mCb" placeholder="Cross Back">
         </div>
-        <label style="color:#047857">Lower Body (Inches)</label>
-        <div class="grid3">
-          <input id="bL" placeholder="Length"><input id="bW" placeholder="Waist"><input id="bH" placeholder="Hip">
-          <input id="bTh" placeholder="Thigh"><input id="bKn" placeholder="Knee"><input id="bBt" placeholder="Bottom">
+        <label style="color:#047857">Lower / Payjama / Trouser (Inches)</label>
+        <div class="g3">
+          <input id="bL" placeholder="Length"><input id="bW" placeholder="Waist"><input id="bH" placeholder="Seat/Hip">
+          <input id="bTh" placeholder="Thigh"><input id="bKn" placeholder="Knee"><input id="bBt" placeholder="Mori/Bottom">
         </div>
-        <label>Fit Notes</label>
-        <input id="mNote" placeholder="Slim fit, pocket style, etc.">
-        <button class="btn btn-blue" onclick="saveCust()">Save Customer</button>
+        <label>Fit & Style Preferences</label>
+        <input id="mNote" placeholder="Churidar/Aligarhi, slim fit, pocket style...">
+        <button class="btn btn-blue" onclick="saveCust()">Save Customer Profile</button>
       </div>
-      <input id="qCust" onkeyup="drawCust()" placeholder="🔍 Search name or phone..." style="margin-bottom:10px;background:#fff">
+      <input id="qCust" onkeyup="drawCust()" placeholder="🔍 Search customer by name or phone..." style="margin-bottom:10px;background:#fff">
       <div id="cust-list"></div>
     </section>
 
-    <!-- TAILORS -->
     <section id="tab-tailors" class="hidden">
       <div id="add-tailor-box" class="card hidden">
         <strong>+ Add Studio Tailor</strong>
-        <div class="grid2">
+        <div class="g2">
           <div><label>Tailor Name</label><input id="tName" placeholder="Master Raju"></div>
-          <div><label>Specialty</label><input id="tRole" placeholder="Shirt / Pant"></div>
+          <div><label>Specialty</label><input id="tRole" placeholder="Sherwani / Kurta / Pant"></div>
         </div>
         <button class="btn" onclick="saveTailor()">Add Tailor</button>
       </div>
@@ -171,9 +157,3 @@
     <button id="n-dash" class="active" onclick="go('dash')"><span>📊</span>Dashboard</button>
     <button id="n-orders" onclick="go('orders')"><span>🧾</span>Orders</button>
     <button id="n-cust" onclick="go('cust')"><span>📏</span>Customers</button>
-    <button id="n-tailors" onclick="go('tailors')"><span>✂️</span>Tailors</button>
-  </nav>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://gstatic.com";
