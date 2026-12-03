@@ -354,10 +354,13 @@ function drawDash() {
 
 window.go = t => {
   ["dash","orders","cust","tailors"].forEach(x => {
-    document.getElementById("tab-"+x).classList.toggle("hidden", x !== t);
-    document.getElementById("n-"+x).classList.toggle("active", x === t);
+    const tab = document.getElementById("tab-" + x);
+    const btn = document.getElementById("n-" + x);
+    if (tab) tab.style.display = (x === t) ? "block" : "none";
+    if (btn) btn.style.color = (x === t) ? "#2563eb" : "#64748b";
   });
 };
+
 window.showPic = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
