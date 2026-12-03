@@ -47,6 +47,7 @@ nav button.active{color:#2563eb;font-weight:800}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  /npm/tesseract.js@5/dist/tesseract.min.js after cdn.jsdelivr.net):
 </head>
 <body>
 
@@ -79,6 +80,12 @@ nav button.active{color:#2563eb;font-weight:800}
         <div id="up-list" style="margin-top:8px;font-size:13px;color:#475569">Loading...</div>
       </div>
       <div class="card">
+                <div style="background:#eff6ff;border:2px dashed #3b82f6;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px">
+          <label for="recFile" style="display:inline-block;background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;margin:0">📸 Upload Receipt Photo</label>
+          <input id="recFile" type="file" accept="image/*" class="hidden" onchange="scanReceipt(event)">
+          <div id="scanMsg" style="font-size:11px;color:#1e40af;margin-top:5px">Auto-fills Customer, Mobile, Delivery Date & Balance</div>
+        </div>
+
         <strong style="font-size:14px">🧵 Tailor Workload</strong>
         <div id="wl-list" style="margin-top:8px;font-size:13px;color:#475569">No active orders.</div>
       </div>
@@ -340,6 +347,66 @@ window.go = t => {
     document.getElementById("n-"+x).classList.toggle("active", x === t);
   });
 };
+window.scanReceipt = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const msg = document.getElementById("scanMsg");
+  msg.innerText = "⏳ Reading receipt...";
+  try {
+    const { data: { text } } = await Tesseract.recognize(file, "eng");
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    // 1. Mobile Number (10 digits)
+    const ph = text.match(/(?:\+91[\s-]?)?([6-9]\d{9})/);
+    let foundName = "", foundPhone = ph ? ph[1] : "";
+
+    // 2. Customer Name
+    for (const l of lines) {
+      const m = l.match(/(?:name|customer|cust|mr\.?|mrs\.?|shri)\s*[:\-]?\s*([A-Za-z][A-Za-z\s\.]{2,25})/i);
+      if (m && !/tip\s*top|studio|tailor|date|bill|mobile|total|balance/i.test(m[1])) { foundName = m[1].trim(); break; }
+    }
+
+    // Match existing customer or create new one automatically
+    if (foundPhone) {
+      let c = custs.find(x => (x.Phone || "").includes(foundPhone));
+      if (!c) {
+        const ref = await db.collection("Customers").add({ Name: foundName || ("Customer " + foundPhone.slice(-4)), Phone: foundPhone, measurements: {} });
+        oCust.value = ref.id;
+      } else {
+        oCust.value = c.id;
+      }
+    }
+
+    // 3. Delivery Date (DD/MM/YYYY or DD-MM-YY)
+    const dt = text.match(/(?:del(?:ivery)?|due|ready)\s*(?:date|dt)?\s*[:\-]?\s*(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})/i) || text.match(/(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})/);
+    if (dt) {
+      const p = dt[1].split(/[\/\-\.]/);
+      if (p.length === 3) {
+        let [d, m, y] = p;
+        if (y.length === 2) y = "20" + y;
+        if (+m <= 12 && +d <= 31) oDate.value = `${y}-${m.padStart(2,"0")}-${d.padStart(2,"0")}`;
+      }
+    }
+
+    // 4. Total, Advance & Balance Amount
+    const num = r => { const m = text.match(r); return m ? Number(m[1].replace(/,/g,"")) : null; };
+    const tot = num(/(?:total|grand\s*total|bill\s*amt)\s*[:\-]?\s*(?:rs\.?|₹)?\s*(\d[\d,]*)/i);
+    const adv = num(/(?:adv(?:ance)?|paid)\s*[:\-]?\s*(?:rs\.?|₹)?\s*(\d[\d,]*)/i);
+    const bal = num(/(?:bal(?:ance)?|due|pending)\s*(?:amt|amount)?\s*[:\-]?\s*(?:rs\.?|₹)?\s*(\d[\d,]*)/i);
+
+    if (tot !== null) oTotal.value = tot;
+    if (adv !== null) oAdv.value = adv;
+    if (bal !== null) {
+      if (tot === null && adv !== null) oTotal.value = adv + bal;
+      else if (tot === null) oTotal.value = bal;
+      else if (adv === null) oAdv.value = Math.max(0, tot - bal);
+    }
+    msg.innerText = `✅ Scanned! ${foundName ? "Name: "+foundName+" | " : ""}${foundPhone ? "Ph: "+foundPhone+" | " : ""}${bal!==null ? "Bal: ₹"+bal : ""}`;
+  } catch (err) {
+    msg.innerText = "⚠ Could not read clearly—enter manually.";
+  }
+};
+
 </script>
 </body>
 </html>
