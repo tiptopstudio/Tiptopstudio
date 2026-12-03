@@ -236,7 +236,7 @@ async function startSync() {
     tailors = tSnap.docs.map(d => ({id: d.id, ...d.data()}));
     drawCust(); fillDrops(); drawOrders(); drawTailors(); drawDash();
   } catch (e) {
-    document.getElementById("syncDot").innerText = "⚠ Check Rules";
+    document.getElementById("syncDot").innerText = "⚠ " + e.message ;
     document.getElementById("syncDot").style.background = "#e11d48";
   }
 }
