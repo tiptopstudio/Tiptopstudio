@@ -46,8 +46,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 nav button{background:none;border:none;color:#64748b;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button.active{color:#2563eb;font-weight:800}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 </head>
 <body>
@@ -207,39 +205,44 @@ function applyRole(role) {
   drawOrders(); drawTailors();
 }
 
-try {
-  firebase.initializeApp({
-    apiKey: "AIzaSyAu56xP6JX6YIdkmzLs9sZe_dDyR38EXfo",
-    authDomain: "tip-top-studio-4053d.firebaseapp.com",
-    projectId: "tip-top-studio-4053d",
-    storageBucket: "tip-top-studio-4053d.firebasestorage.app",
-    messagingSenderId: "682158770677",
-    appId: "1:682158770677:web:b625bb70155bbe525f78bc"
-  });
-  db.settings({ experimentalForceLongPolling: false, merge: true });
+const PROJECT_ID = "tip-top-studio-4053d";
+const API_KEY = "AIzaSyAu56xP6JX6YIdkmzLs9sZe_dDyR38EXfo";
+const BASE_URL = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents`;
 
-} catch (e) { console.error(e); }
+const toVal = v => typeof v === "number" ? { integerValue: Math.round(v) } : typeof v === "object" && v !== null ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, val]) => [k, toVal(val)])) } } : { stringValue: String(v ?? "") };
+const fromVal = f => !f ? "" : f.stringValue !== undefined ? f.stringValue : f.integerValue !== undefined ? Number(f.integerValue) : f.doubleValue !== undefined ? Number(f.doubleValue) : f.mapValue ? Object.fromEntries(Object.entries(f.mapValue.fields || {}).map(([k, val]) => [k, fromVal(val)])) : "";
+const parseDoc = d => ({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fromVal(v)])) });
+
+async function fsList(col) {
+  const r = await fetch(`${BASE_URL}/${col}?key=${API_KEY}`);
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return (j.documents || []).map(parseDoc);
+}
+async function fsAdd(col, obj) {
+  const fields = Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, toVal(v)]));
+  await fetch(`${BASE_URL}/${col}?key=${API_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+}
+async function fsPatch(col, id, obj) {
+  const mask = Object.keys(obj).map(k => `updateMask.fieldPaths=${k}`).join("&");
+  const fields = Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, toVal(v)]));
+  await fetch(`${BASE_URL}/${col}/${id}?${mask}&key=${API_KEY}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+}
+async function fsDel(col, id) {
+  await fetch(`${BASE_URL}/${col}/${id}?key=${API_KEY}`, { method: "DELETE" });
+}
 
 const savedRole = localStorage.getItem("tts_role");
 if (savedRole) applyRole(savedRole);
 
 async function startSync() {
-  if (!db) return;
   try {
-    const [cSnap, oSnap, tSnap] = await Promise.all([
-      db.collection("Customers").get(),
-      db.collection("Orders").get(),
-      db.collection("Tailors").get()
-    ]);
+    [custs, orders, tailors] = await Promise.all([fsList("Customers"), fsList("Orders"), fsList("Tailors")]);
     document.getElementById("syncDot").innerText = "● Connected";
     document.getElementById("syncDot").style.background = "#059669";
-    custs = cSnap.docs.map(d => ({id: d.id, ...d.data()}));
-    orders = oSnap.docs.map(d => ({id: d.id, ...d.data()}));
-    tailors = tSnap.docs.map(d => ({id: d.id, ...d.data()}));
-    if(window.drawCust) window.drawCust(); fillDrops(); if(window.drawOrders) window.drawOrders(); if(window.drawTailors) window.drawTailors(); drawDash();
-
+    if (window.drawCust) window.drawCust(); fillDrops(); if (window.drawOrders) window.drawOrders(); if (window.drawTailors) window.drawTailors(); drawDash();
   } catch (e) {
-    document.getElementById("syncDot").innerText = "⚠ " + e.message ;
+    document.getElementById("syncDot").innerText = "⚠ " + e.message;
     document.getElementById("syncDot").style.background = "#e11d48";
   }
 }
@@ -247,7 +250,7 @@ async function startSync() {
 window.saveCust = async () => {
   const Name = cName.value.trim(), Phone = cPhone.value.trim();
   if (!Name || !Phone) return alert("Enter Customer Name & Phone");
-  await db.collection("Customers").add({
+  await fsAdd("Customers", {
     Name, Phone,
     measurements: {
       topLength: mL.value, chest: mC.value, waist: mW.value, topHip: mH.value, shoulder: mSh.value, sleeve: mSl.value, collar: mNk.value, armhole: mArm.value, crossBack: mCb.value,
@@ -255,41 +258,34 @@ window.saveCust = async () => {
     }
   });
   document.querySelectorAll("#tab-cust input").forEach(i => i.value = "");
+  await startSync();
   alert("Customer & Measurements Saved!");
 };
 
 window.saveOrder = async () => {
   const c = custs.find(x => x.id === oCust.value);
   if (!c || !oGarment.value.trim() || !oDate.value) return alert("Select Customer, Details & Delivery Date");
-  await db.collection("Orders").add({
+  await fsAdd("Orders", {
     customerId: c.id, customerName: c.Name, customerPhone: c.Phone,
     orderType: oType.value, category: oCat.value, garment: oGarment.value.trim(), tailor: oTailor.value,
     deliveryDate: oDate.value, total: +oTotal.value || 0, advance: +oAdv.value || 0,
     notes: oNotes.value.trim(), status: "Pending Stitching", orderDate: new Date().toISOString().split("T")[0]
   });
   ["oGarment","oTotal","oAdv","oNotes"].forEach(id => document.getElementById(id).value = "");
+  await startSync();
   alert("Order Created!");
 };
 
 window.saveTailor = async () => {
   if (!tName.value.trim()) return alert("Enter Tailor Name");
-  await db.collection("Tailors").add({ name: tName.value.trim(), role: tRole.value.trim() || "All Garments" });
+  await fsAdd("Tailors", { name: tName.value.trim(), role: tRole.value.trim() || "All Garments" });
   tName.value = ""; tRole.value = "";
+  await startSync();
 };
-window.delTailor = async id => { if (confirm("Remove tailor?")) await db.collection("Tailors").doc(id).delete(); };
-window.delOrder = async id => { if (confirm("Delete order?")) await db.collection("Orders").doc(id).delete(); };
-window.setStat = async (id, status) => await db.collection("Orders").doc(id).update({ status });
+window.delTailor = async id => { if (confirm("Remove tailor?")) { await fsDel("Tailors", id); await startSync(); } };
+window.delOrder = async id => { if (confirm("Delete order?")) { await fsDel("Orders", id); await startSync(); } };
+window.setStat = async (id, status) => { await fsPatch("Orders", id, { status }); await startSync(); };
 
-window.wa = (ph, nm, gm, st, dt, bal) => {
-  const p = ph.replace(/\D/g, "");
-  const msg = "Hello " + nm + ", update from *Tip Top Studio*:%0AOrder: " + gm + "%0AStatus: *" + st + "*%0ADelivery: " + dt + "%0A" + (bal>0 ? "Balance Due: Rs." + bal : "Paid in Full");
-  window.open("https://wa.me" + (p.length===10 ? "91"+p : p) + "?text=" + msg, "_blank");
-};
-
-function fillDrops() {
-  oCust.innerHTML = '<option value="">-- Select Customer --</option>' + custs.map(c => `<option value="${c.id}">${c.Name} (${c.Phone})</option>`).join("");
-  oTailor.innerHTML = '<option value="Unassigned">-- Select Tailor --</option>' + tailors.map(t => `<option value="${t.name}">${t.name} (${t.role})</option>`).join("");
-}
 
 window.drawCust = () => {
   const q = qCust.value.toLowerCase();
