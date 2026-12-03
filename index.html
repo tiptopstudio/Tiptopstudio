@@ -197,6 +197,8 @@ window.dashClick = mode => {
   fStat.value = (mode === "Pending Stitching" || mode === "Ready for Delivery") ? mode : "ALL";
   fType.value = "ALL";
   drawOrders();
+  document.getElementById("orders-list").scrollIntoView({ behavior: "smooth" });
+
 };
 
 window.unlock = () => {
