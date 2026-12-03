@@ -221,24 +221,24 @@ try {
 const savedRole = localStorage.getItem("tts_role");
 if (savedRole) applyRole(savedRole);
 
-function startSync() {
+async function startSync() {
   if (!db) return;
-  db.collection("Customers").onSnapshot(s => {
-    document.getElementById("syncDot").innerText = "● Live";
+  try {
+    const [cSnap, oSnap, tSnap] = await Promise.all([
+      db.collection("Customers").get(),
+      db.collection("Orders").get(),
+      db.collection("Tailors").get()
+    ]);
+    document.getElementById("syncDot").innerText = "● Connected";
     document.getElementById("syncDot").style.background = "#059669";
-    custs = s.docs.map(d => ({id:d.id, ...d.data()}));
-    drawCust(); fillDrops();
-  }, () => { document.getElementById("syncDot").innerText = "⚠ Check Rules"; document.getElementById("syncDot").style.background = "#e11d48"; });
-
-  db.collection("Orders").onSnapshot(s => {
-    orders = s.docs.map(d => ({id:d.id, ...d.data()}));
-    drawOrders(); drawDash();
-  });
-
-  db.collection("Tailors").onSnapshot(s => {
-    tailors = s.docs.map(d => ({id:d.id, ...d.data()}));
-    drawTailors(); fillDrops(); drawDash();
-  });
+    custs = cSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    orders = oSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    tailors = tSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    drawCust(); fillDrops(); drawOrders(); drawTailors(); drawDash();
+  } catch (e) {
+    document.getElementById("syncDot").innerText = "⚠ Check Rules";
+    document.getElementById("syncDot").style.background = "#e11d48";
+  }
 }
 
 window.saveCust = async () => {
