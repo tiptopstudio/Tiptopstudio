@@ -69,13 +69,13 @@ nav button.active{color:#2563eb;font-weight:800}
     <div><strong style="font-size:16px">✂️ Tip Top Studio</strong><span id="roleBadge" class="badge">STAFF</span></div>
     <div><span id="syncDot" class="live">● Live</span><button class="lock-btn" onclick="lockApp()">Lock</button></div>
   </header>
-<nav>
-        <a href="javascript:void(0)" id="n-dash" class="active" onclick="go('dash')" style="text-decoration:none;color:#2563eb;font-size:11px;font-weight:800;text-align:center">📊<br>Dashboard</a>
-    <a href="javascript:void(0)" id="n-orders" onclick="go('orders')" style="text-decoration:none;color:#64748b;font-size:11px;font-weight:700;text-align:center">🧾<br>Orders</a>
-    <a href="javascript:void(0)" id="n-cust" onclick="go('cust')" style="text-decoration:none;color:#64748b;font-size:11px;font-weight:700;text-align:center">📏<br>Customers</a>
-    <a href="javascript:void(0)" id="n-tailors" onclick="go('tailors')" style="text-decoration:none;color:#64748b;font-size:11px;font-weight:700;text-align:center">✂️<br>Tailors</a>
-
+  <nav style="display:flex;background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 0;position:relative;z-index:50">
+    <div id="n-dash" onclick="go('dash')" style="flex:1;text-align:center;color:#2563eb;font-size:12px;font-weight:800;cursor:pointer">📊<br>Dashboard</div>
+    <div id="n-orders" onclick="go('orders')" style="flex:1;text-align:center;color:#64748b;font-size:12px;font-weight:700;cursor:pointer">🧾<br>Orders</div>
+    <div id="n-cust" onclick="go('cust')" style="flex:1;text-align:center;color:#64748b;font-size:12px;font-weight:700;cursor:pointer">📏<br>Customers</div>
+    <div id="n-tailors" onclick="go('tailors')" style="flex:1;text-align:center;color:#64748b;font-size:12px;font-weight:700;cursor:pointer">✂️<br>Tailors</div>
   </nav>
+
   <main>
     <section id="tab-dash">
       <div class="g2" style="margin-bottom:12px">
