@@ -157,3 +157,176 @@ nav button.active{color:#2563eb;font-weight:800}
     <button id="n-dash" class="active" onclick="go('dash')"><span>📊</span>Dashboard</button>
     <button id="n-orders" onclick="go('orders')"><span>🧾</span>Orders</button>
     <button id="n-cust" onclick="go('cust')"><span>📏</span>Customers</button>
+        <button id="n-tailors" onclick="go('tailors')"><span>✂️</span>Tailors</button>
+  </nav>
+</div>
+
+<script>
+const OWNER_PIN = "1234";
+const STAFF_PIN = "0000";
+let isOwner = false, started = false, custs = [], orders = [], tailors = [], db = null;
+
+window.unlock = () => {
+  const p = document.getElementById("pinBox").value.trim();
+  const err = document.getElementById("pinErr");
+  if (p === OWNER_PIN) { localStorage.setItem("tts_role", "OWNER"); err.classList.add("hidden"); applyRole("OWNER"); }
+  else if (p === STAFF_PIN) { localStorage.setItem("tts_role", "STAFF"); err.classList.add("hidden"); applyRole("STAFF"); }
+  else { err.classList.remove("hidden"); }
+};
+
+window.lockApp = () => {
+  localStorage.removeItem("tts_role");
+  document.getElementById("pinBox").value = "";
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("pin-screen").classList.remove("hidden");
+};
+
+function applyRole(role) {
+  isOwner = (role === "OWNER");
+  document.getElementById("pin-screen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  const b = document.getElementById("roleBadge");
+  b.innerText = role;
+  b.className = isOwner ? "badge owner" : "badge";
+  document.getElementById("fin-card").classList.toggle("hidden", !isOwner);
+  document.getElementById("add-tailor-box").classList.toggle("hidden", !isOwner);
+  if (!started) { started = true; startSync(); }
+  drawOrders(); drawTailors();
+}
+
+try {
+  firebase.initializeApp({
+    apiKey: "AIzaSyAu56xP6JX6YIdkmzLs9sZe_dDyR38EXfo",
+    authDomain: "://firebaseapp.com",
+    projectId: "tip-top-studio-4053d",
+    storageBucket: "tip-top-studio-4053d.firebasestorage.app",
+    messagingSenderId: "682158770677",
+    appId: "1:682158770677:web:b625bb70155bbe525f78bc"
+  });
+  db = firebase.firestore();
+} catch (e) { console.error(e); }
+
+const savedRole = localStorage.getItem("tts_role");
+if (savedRole) applyRole(savedRole);
+
+function startSync() {
+  if (!db) return;
+  db.collection("Customers").onSnapshot(s => {
+    document.getElementById("syncDot").innerText = "● Live";
+    document.getElementById("syncDot").style.background = "#059669";
+    custs = s.docs.map(d => ({id:d.id, ...d.data()}));
+    drawCust(); fillDrops();
+  }, () => { document.getElementById("syncDot").innerText = "⚠ Check Rules"; document.getElementById("syncDot").style.background = "#e11d48"; });
+
+  db.collection("Orders").onSnapshot(s => {
+    orders = s.docs.map(d => ({id:d.id, ...d.data()}));
+    drawOrders(); drawDash();
+  });
+
+  db.collection("Tailors").onSnapshot(s => {
+    tailors = s.docs.map(d => ({id:d.id, ...d.data()}));
+    drawTailors(); fillDrops(); drawDash();
+  });
+}
+
+window.saveCust = async () => {
+  const Name = cName.value.trim(), Phone = cPhone.value.trim();
+  if (!Name || !Phone) return alert("Enter Customer Name & Phone");
+  await db.collection("Customers").add({
+    Name, Phone,
+    measurements: {
+      topLength: mL.value, chest: mC.value, waist: mW.value, topHip: mH.value, shoulder: mSh.value, sleeve: mSl.value, collar: mNk.value, armhole: mArm.value, crossBack: mCb.value,
+      bottomLength: bL.value, bottomWaist: bW.value, hip: bH.value, thigh: bTh.value, knee: bKn.value, bottomMori: bBt.value, notes: mNote.value
+    }
+  });
+  document.querySelectorAll("#tab-cust input").forEach(i => i.value = "");
+  alert("Customer & Measurements Saved!");
+};
+
+window.saveOrder = async () => {
+  const c = custs.find(x => x.id === oCust.value);
+  if (!c || !oGarment.value.trim() || !oDate.value) return alert("Select Customer, Details & Delivery Date");
+  await db.collection("Orders").add({
+    customerId: c.id, customerName: c.Name, customerPhone: c.Phone,
+    orderType: oType.value, category: oCat.value, garment: oGarment.value.trim(), tailor: oTailor.value,
+    deliveryDate: oDate.value, total: +oTotal.value || 0, advance: +oAdv.value || 0,
+    notes: oNotes.value.trim(), status: "Pending Stitching", orderDate: new Date().toISOString().split("T")[0]
+  });
+  ["oGarment","oTotal","oAdv","oNotes"].forEach(id => document.getElementById(id).value = "");
+  alert("Order Created!");
+};
+
+window.saveTailor = async () => {
+  if (!tName.value.trim()) return alert("Enter Tailor Name");
+  await db.collection("Tailors").add({ name: tName.value.trim(), role: tRole.value.trim() || "All Garments" });
+  tName.value = ""; tRole.value = "";
+};
+window.delTailor = async id => { if (confirm("Remove tailor?")) await db.collection("Tailors").doc(id).delete(); };
+window.delOrder = async id => { if (confirm("Delete order?")) await db.collection("Orders").doc(id).delete(); };
+window.setStat = async (id, status) => await db.collection("Orders").doc(id).update({ status });
+
+window.wa = (ph, nm, gm, st, dt, bal) => {
+  const p = ph.replace(/\D/g, "");
+  const msg = "Hello " + nm + ", update from *Tip Top Studio*:%0AOrder: " + gm + "%0AStatus: *" + st + "*%0ADelivery: " + dt + "%0A" + (bal>0 ? "Balance Due: Rs." + bal : "Paid in Full");
+  window.open("https://wa.me" + (p.length===10 ? "91"+p : p) + "?text=" + msg, "_blank");
+};
+
+function fillDrops() {
+  oCust.innerHTML = '<option value="">-- Select Customer --</option>' + custs.map(c => `<option value="${c.id}">${c.Name} (${c.Phone})</option>`).join("");
+  oTailor.innerHTML = '<option value="Unassigned">-- Select Tailor --</option>' + tailors.map(t => `<option value="${t.name}">${t.name} (${t.role})</option>`).join("");
+}
+
+window.drawCust = () => {
+  const q = qCust.value.toLowerCase();
+  document.getElementById("cust-list").innerHTML = custs.filter(c => (c.Name||"").toLowerCase().includes(q) || (c.Phone||"").includes(q)).map(c => {
+    const m = c.measurements || {};
+    return `<div class="item"><strong>${c.Name}</strong> <span style="font-size:12px;color:#64748b">📞 ${c.Phone}</span>
+      <div style="font-size:12px;margin-top:6px;color:#334155;line-height:1.5">
+      <strong>Upper:</strong> L:${m.topLength||'-'} C:${m.chest||'-'} W:${m.waist||'-'} H:${m.topHip||'-'} Sh:${m.shoulder||'-'} Sl:${m.sleeve||'-'} Nk:${m.collar||'-'} Arm:${m.armhole||'-'} CB:${m.crossBack||'-'}<br>
+      <strong>Lower:</strong> L:${m.bottomLength||'-'} W:${m.bottomWaist||'-'} H:${m.hip||'-'} Th:${m.thigh||'-'} Kn:${m.knee||'-'} Mori:${m.bottomMori||'-'}
+      ${m.notes?`<br><span style="color:#b45309">📝 ${m.notes}</span>`:""}</div></div>`;
+  }).join("") || "<p style='text-align:center;font-size:12px;color:#94a3b8'>No customers yet.</p>";
+};
+
+window.drawOrders = () => {
+  document.getElementById("orders-list").innerHTML = orders.filter(o => (fStat.value==="ALL"||o.status===fStat.value) && (fType.value==="ALL"||o.orderType===fType.value)).map(o => {
+    const bal = (o.total||0) - (o.advance||0);
+    const stCls = o.status==="Ready for Delivery"?"st ready":o.status==="Delivered"?"st done":"st";
+    const title = o.category ? `[${o.category}] ${o.garment}` : o.garment;
+    return `<div class="item">
+      <div class="row"><span class="tag ${o.orderType==='Outside Tailoring'?'out':''}">${o.orderType}</span><span class="${stCls}">${o.status}</span></div>
+      <div style="font-weight:700;margin-top:6px">${title}</div>
+      <div style="font-size:12px;color:#64748b">👤 ${o.customerName} (${o.customerPhone})</div>
+      ${o.notes?`<div style="font-size:12px;color:#475569;margin-top:4px">📌 ${o.notes}</div>`:""}
+      <div class="row" style="font-size:12px;margin-top:8px;padding-top:6px;border-top:1px solid #f1f5f9">
+        <span>✂️ <strong>${o.tailor}</strong></span><span>📅 Due: <strong>${o.deliveryDate}</strong></span>
+      </div>
+      <div class="row" style="font-size:12px;background:#f8fafc;padding:6px;border-radius:6px;margin-top:6px">
+        <span>Total: ₹${o.total||0} | Paid: ₹${o.advance||0}</span>
+        <strong style="color:${bal>0?'#e11d48':'#059669'}">${bal>0?'Due: ₹'+bal:'Paid'}</strong>
+      </div>
+      <div class="acts">
+        <button onclick="setStat('${o.id}','Pending Stitching')">Pending</button>
+        <button onclick="setStat('${o.id}','Ready for Delivery')">Ready</button>
+        <button onclick="setStat('${o.id}','Delivered')">Delivered</button>
+        <button class="wa" onclick="wa('${o.customerPhone}','${o.customerName}','${title}','${o.status}','${o.deliveryDate}',${bal})">WhatsApp</button>
+      </div>
+      ${isOwner?`<div style="text-align:right;margin-top:6px"><button onclick="delOrder('${o.id}')" style="color:#e11d48;background:none;border:none;font-size:11px;text-decoration:underline">Delete</button></div>`:""}</div>`;
+  }).join("") || "<p style='text-align:center;font-size:12px;color:#94a3b8'>No orders found.</p>";
+};
+
+window.drawTailors = () => {
+  document.getElementById("tailor-list").innerHTML = tailors.map(t => `<div class="item row">
+    <div><strong>${t.name}</strong><div style="font-size:12px;color:#64748b">${t.role}</div></div>
+    ${isOwner?`<button onclick="delTailor('${t.id}')" style="color:#e11d48;background:none;border:none;font-weight:700;font-size:12px">Remove</button>`:""}
+  </div>`).join("") || "<p style='text-align:center;font-size:12px;color:#94a3b8'>No tailors added.</p>";
+};
+
+function drawDash() {
+  const td = new Date().toISOString().split("T")[0], d5 = new Date(Date.now()+5*864e5).toISOString().split("T")[0];
+  document.getElementById("st-today").innerText = orders.filter(o => o.orderDate === td).length;
+  document.getElementById("st-pend").innerText = orders.filter(o => o.status === "Pending Stitching").length;
+  document.getElementById("st-ready").innerText = orders.filter(o => o.status === "Ready for Delivery").length;
+  document.getElementById("st-due").innerText = "₹" + orders.filter(o => o.status !== "Delivered").reduce((a,b) => a + ((b.total||0)-(b.advance||0)), 0);
+  const up = orders.filter(o => o.status !== "Delivered" && o.deliveryDate >= td && o.deliveryDate <= d5);
+
