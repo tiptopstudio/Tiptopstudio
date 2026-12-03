@@ -79,10 +79,11 @@ nav button.active{color:#2563eb;font-weight:800}
   <main>
     <section id="tab-dash">
       <div class="g2" style="margin-bottom:12px">
-        <div class="stat"><small>Today's Orders</small><div id="st-today">0</div></div>
-        <div class="stat amber"><small>Pending Stitching</small><div id="st-pend">0</div></div>
-        <div class="stat green"><small>Ready for Delivery</small><div id="st-ready">0</div></div>
-        <div id="fin-card" class="stat red hidden"><small>Balance Due</small><div id="st-due">₹0</div></div>
+        <div class="stat" onclick="dashClick('TODAY')"><small>Today's Orders ↗</small><div id="st-today">0</div></div>
+<div class="stat amber" onclick="dashClick('Pending Stitching')"><small>Pending Stitching ↗</small><div id="st-pend">0</div></div>
+<div class="stat green" onclick="dashClick('Ready for Delivery')"><small>Ready for Delivery ↗</small><div id="st-ready">0</div></div>
+<div id="fin-card" class="stat red hidden" onclick="dashClick('DUE')"><small>Balance Due ↗</small><div id="st-due">₹0</div></div>
+
       </div>
       <div class="card">
         <strong style="font-size:14px">📅 Upcoming Deliveries (Next 5 Days)</strong>
@@ -188,6 +189,14 @@ window.go = t => {
     if (tab) tab.classList.toggle("hidden", x !== t);
     if (btn) btn.style.color = (x === t) ? "#2563eb" : "#64748b";
   });
+};
+let dashFilter = "";
+window.dashClick = mode => {
+  go("orders");
+  dashFilter = (mode === "TODAY" || mode === "DUE") ? mode : "";
+  fStat.value = (mode === "Pending Stitching" || mode === "Ready for Delivery") ? mode : "ALL";
+  fType.value = "ALL";
+  drawOrders();
 };
 
 window.unlock = () => {
