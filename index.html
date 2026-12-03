@@ -47,7 +47,7 @@ nav button.active{color:#2563eb;font-weight:800}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  /npm/tesseract.js@5/dist/tesseract.min.js after cdn.jsdelivr.net):
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
 
@@ -79,12 +79,7 @@ nav button.active{color:#2563eb;font-weight:800}
         <strong style="font-size:14px">📅 Upcoming Deliveries (Next 5 Days)</strong>
         <div id="up-list" style="margin-top:8px;font-size:13px;color:#475569">Loading...</div>
       </div>
-      <div class="card">
-                <div style="background:#eff6ff;border:2px dashed #3b82f6;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px">
-          <label for="recFile" style="display:inline-block;background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;margin:0">📸 Upload Receipt Photo</label>
-          <input id="recFile" type="file" accept="image/*" class="hidden" onchange="scanReceipt(event)">
-          <div id="scanMsg" style="font-size:11px;color:#1e40af;margin-top:5px">Auto-fills Customer, Mobile, Delivery Date & Balance</div>
-        </div>
+      
 
         <strong style="font-size:14px">🧵 Tailor Workload</strong>
         <div id="wl-list" style="margin-top:8px;font-size:13px;color:#475569">No active orders.</div>
@@ -93,6 +88,12 @@ nav button.active{color:#2563eb;font-weight:800}
 
     <section id="tab-orders" class="hidden">
       <div class="card">
+        <div class="card">
+                <div style="background:#eff6ff;border:2px dashed #3b82f6;border-radius:10px;padding:10px;text-align:center;margin-bottom:10px">
+          <label for="recFile" style="display:inline-block;background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;margin:0">📸 Upload Receipt Photo</label>
+          <input id="recFile" type="file" accept="image/*" class="hidden" onchange="scanReceipt(event)">
+          <div id="scanMsg" style="font-size:11px;color:#1e40af;margin-top:5px">Auto-fills Customer, Mobile, Delivery Date & Balance</div>
+        </div>
         <strong>+ New Tailoring Order</strong>
         <label>Customer *</label>
         <select id="oCust"><option value="">-- Select Customer --</option></select>
