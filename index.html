@@ -181,6 +181,14 @@ nav button.active{color:#2563eb;font-weight:800}
 const OWNER_PIN = "1234";
 const STAFF_PIN = "0000";
 let isOwner = false, started = false, custs = [], orders = [], tailors = [], db = null;
+window.go = t => {
+  ["dash","orders","cust","tailors"].forEach(x => {
+    const tab = document.getElementById("tab-" + x);
+    const btn = document.getElementById("n-" + x);
+    if (tab) tab.classList.toggle("hidden", x !== t);
+    if (btn) btn.style.color = (x === t) ? "#2563eb" : "#64748b";
+  });
+};
 
 window.unlock = () => {
   const p = document.getElementById("pinBox").value.trim();
