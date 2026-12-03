@@ -234,7 +234,8 @@ async function startSync() {
     custs = cSnap.docs.map(d => ({id: d.id, ...d.data()}));
     orders = oSnap.docs.map(d => ({id: d.id, ...d.data()}));
     tailors = tSnap.docs.map(d => ({id: d.id, ...d.data()}));
-    drawCust(); fillDrops(); drawOrders(); drawTailors(); drawDash();
+    if(window.drawCust) window.drawCust(); fillDrops(); if(window.drawOrders) window.drawOrders(); if(window.drawTailors) window.drawTailors(); drawDash();
+
   } catch (e) {
     document.getElementById("syncDot").innerText = "⚠ " + e.message ;
     document.getElementById("syncDot").style.background = "#e11d48";
