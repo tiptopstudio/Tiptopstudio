@@ -207,8 +207,7 @@ function applyRole(role) {
 
 const PROJECT_ID = "tip-top-studio-4053d";
 const API_KEY = "AIzaSyAu56xP6JX6YIdkmzLs9sZe_dDyR38EXfo";
-const BASE_URL = `https://googleapis.com{PROJECT_ID}/databases/(default)/documents`;
-
+const BASE_URL = "https://" + "firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents"
 const toVal = v => typeof v === "number" ? { integerValue: Math.round(v) } : typeof v === "object" && v !== null ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, val]) => [k, toVal(val)])) } } : { stringValue: String(v ?? "") };
 const fromVal = f => !f ? "" : f.stringValue !== undefined ? f.stringValue : f.integerValue !== undefined ? Number(f.integerValue) : f.doubleValue !== undefined ? Number(f.doubleValue) : f.mapValue ? Object.fromEntries(Object.entries(f.mapValue.fields || {}).map(([k, val]) => [k, fromVal(val)])) : "";
 const parseDoc = d => ({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fromVal(v)])) });
