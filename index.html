@@ -328,5 +328,20 @@ function drawDash() {
   document.getElementById("st-pend").innerText = orders.filter(o => o.status === "Pending Stitching").length;
   document.getElementById("st-ready").innerText = orders.filter(o => o.status === "Ready for Delivery").length;
   document.getElementById("st-due").innerText = "₹" + orders.filter(o => o.status !== "Delivered").reduce((a,b) => a + ((b.total||0)-(b.advance||0)), 0);
-  const up = orders.filter(o => o.status !== "Delivered" && o.deliveryDate >= td && o.deliveryDate <= d5);
+   const up = orders.filter(o => o.status !== "Delivered" && o.deliveryDate >= td && o.deliveryDate <= d5);
+  document.getElementById("up-list").innerHTML = up.map(o => `<div class="row" style="padding:6px 0;border-bottom:1px solid #f1f5f9"><span><strong>${o.customerName}</strong> (${o.category||o.garment})</span><strong>${o.deliveryDate}</strong></div>`).join("") || "No deliveries due in next 5 days.";
+  const cnt = {}; orders.filter(o => o.status === "Pending Stitching").forEach(o => cnt[o.tailor] = (cnt[o.tailor]||0)+1);
+  document.getElementById("wl-list").innerHTML = Object.entries(cnt).map(([k,v]) => `<div class="row" style="padding:6px 0"><span>✂️ ${k}</span><strong>${v} active</strong></div>`).join("") || "No active stitching.";
+}
+
+window.go = t => {
+  ["dash","orders","cust","tailors"].forEach(x => {
+    document.getElementById("tab-"+x).classList.toggle("hidden", x !== t);
+    document.getElementById("n-"+x).classList.toggle("active", x === t);
+  });
+};
+</script>
+</body>
+</html>
+ 
 
