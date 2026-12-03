@@ -285,6 +285,10 @@ window.delTailor = async id => { if (confirm("Remove tailor?")) { await fsDel("T
 window.delOrder = async id => { if (confirm("Delete order?")) { await fsDel("Orders", id); await startSync(); } };
 window.setStat = async (id, status) => { await fsPatch("Orders", id, { status }); await startSync(); };
 
+function fillDrops() {
+  oCust.innerHTML = '<option value="">-- Select Customer --</option>' + custs.map(c => `<option value="${c.id}">${c.Name} (${c.Phone})</option>`).join("");
+  oTailor.innerHTML = '<option value="Unassigned">-- Select Tailor --</option>' + tailors.map(t => `<option value="${t.name}">${t.name} (${t.role})</option>`).join("");
+}
 
 window.drawCust = () => {
   const q = qCust.value.toLowerCase();
