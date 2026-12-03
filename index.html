@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Tip Top Studio</title>
@@ -215,7 +216,8 @@ try {
     messagingSenderId: "682158770677",
     appId: "1:682158770677:web:b625bb70155bbe525f78bc"
   });
-  db = firebase.firestore();
+  db.settings({ experimentalForceLongPolling: false, merge: true });
+
 } catch (e) { console.error(e); }
 
 const savedRole = localStorage.getItem("tts_role");
