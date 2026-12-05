@@ -237,15 +237,24 @@ const fromVal = f => !f ? "" : f.stringValue !== undefined ? f.stringValue : f.i
 const parseDoc = d => ({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fromVal(v)])) });
 
 async function fsList(col) {
-  const r = await fetch(`${BASE_URL}/${col}?key=${API_KEY}`);
+  const r = await fetch(`${BASE_URL}/${col}?pageSize=500&key=${API_KEY}`);
   const j = await r.json();
   if (j.error) throw new Error(j.error.message);
-  return (j.documents || []).map(parseDoc);
+  let docs = (j.documents || []).map(parseDoc);
+  if (!docs.length && col[0] !== col[0].toLowerCase()) {
+    const r2 = await fetch(`${BASE_URL}/${col.toLowerCase()}?pageSize=500&key=${API_KEY}`);
+    const j2 = await r2.json();
+    docs = (j2.documents || []).map(parseDoc);
+  }
+  return docs;
 }
 async function fsAdd(col, obj) {
   const fields = Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, toVal(v)]));
-  await fetch(`${BASE_URL}/${col}?key=${API_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+  const r = await fetch(`${BASE_URL}/${col}?key=${API_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields }) });
+  const j = await r.json();
+  if (j.error) { alert("Firebase Error: " + j.error.message); throw new Error(j.error.message); }
 }
+
 async function fsPatch(col, id, obj) {
   const mask = Object.keys(obj).map(k => `updateMask.fieldPaths=${k}`).join("&");
   const fields = Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, toVal(v)]));
@@ -271,19 +280,21 @@ async function startSync() {
 }
 
 window.saveCust = async () => {
-  const Name = cName.value.trim(), Phone = cPhone.value.trim();
+  const g = id => document.getElementById(id).value.trim();
+  const Name = g("cName"), Phone = g("cPhone");
   if (!Name || !Phone) return alert("Enter Customer Name & Phone");
   await fsAdd("Customers", {
     Name, Phone,
     measurements: {
-      topLength: mL.value, chest: mC.value, waist: mW.value, topHip: mH.value, shoulder: mSh.value, sleeve: mSl.value, collar: mNk.value, armhole: mArm.value, crossBack: mCb.value,
-      bottomLength: bL.value, bottomWaist: bW.value, hip: bH.value, thigh: bTh.value, knee: bKn.value, bottomMori: bBt.value, notes: mNote.value
+      topLength: g("mL"), chest: g("mC"), waist: g("mW"), topHip: g("mH"), shoulder: g("mSh"), sleeve: g("mSl"), collar: g("mNk"), armhole: g("mArm"), crossBack: g("mCb"),
+      bottomLength: g("bL"), bottomWaist: g("bW"), hip: g("bH"), thigh: g("bTh"), knee: g("bKn"), bottomMori: g("bBt"), notes: g("mNote")
     }
   });
   document.querySelectorAll("#tab-cust input").forEach(i => i.value = "");
   await startSync();
   alert("Customer & Measurements Saved!");
 };
+
 
 window.saveOrder = async () => {
   const c = custs.find(x => x.id === oCust.value);
@@ -300,11 +311,14 @@ window.saveOrder = async () => {
 };
 
 window.saveTailor = async () => {
-  if (!tName.value.trim()) return alert("Enter Tailor Name");
-  await fsAdd("Tailors", { name: tName.value.trim(), role: tRole.value.trim() || "All Garments" });
-  tName.value = ""; tRole.value = "";
+  const tn = document.getElementById("tName"), tr = document.getElementById("tRole");
+  if (!tn.value.trim()) return alert("Enter Tailor Name");
+  await fsAdd("Tailors", { name: tn.value.trim(), role: tr.value.trim() || "All Garments" });
+  tn.value = ""; tr.value = "";
   await startSync();
+  alert("Tailor Added!");
 };
+
 window.delTailor = async id => { if (confirm("Remove tailor?")) { await fsDel("Tailors", id); await startSync(); } };
 window.delOrder = async id => { if (confirm("Delete order?")) { await fsDel("Orders", id); await startSync(); } };
 window.setStat = async (id, status) => { await fsPatch("Orders", id, { status }); await startSync(); };
