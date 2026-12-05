@@ -243,6 +243,7 @@ async function fsList(col) {
   let docs = (j.documents || []).map(parseDoc);
   if (!docs.length && col[0] !== col[0].toLowerCase()) {
     const r2 = await fetch(`${BASE_URL}/${col.toLowerCase()}?pageSize=500&key=${API_KEY}`);
+
     const j2 = await r2.json();
     docs = (j2.documents || []).map(parseDoc);
   }
