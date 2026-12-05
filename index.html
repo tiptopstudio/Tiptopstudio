@@ -285,6 +285,8 @@ window.saveCust = async () => {
     const g = id => (document.getElementById(id)?.value || "").trim();
     const Name = g("cName"), Phone = g("cPhone");
     if (!Name || !Phone) return alert("Enter Customer Name & Phone");
+    alert("Saving customer... tap OK and wait 2 seconds.");
+
     await fsAdd("Customers", {
       Name, Phone,
       measurements: {
@@ -318,6 +320,9 @@ window.saveTailor = async () => {
   try {
     const tn = document.getElementById("tName"), tr = document.getElementById("tRole");
     if (!tn || !tn.value.trim()) return alert("Enter Tailor Name");
+    alert("Saving customer... tap OK and wait 2 seconds.");
+alert("Saving tailor... tap OK and wait 2 seconds.");
+
     await fsAdd("Tailors", { name: tn.value.trim(), role: (tr?.value || "").trim() || "All Garments" });
     tn.value = ""; if (tr) tr.value = "";
     await startSync();
