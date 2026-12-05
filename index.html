@@ -281,20 +281,23 @@ async function startSync() {
 }
 
 window.saveCust = async () => {
-  const g = id => document.getElementById(id).value.trim();
-  const Name = g("cName"), Phone = g("cPhone");
-  if (!Name || !Phone) return alert("Enter Customer Name & Phone");
-  await fsAdd("Customers", {
-    Name, Phone,
-    measurements: {
-      topLength: g("mL"), chest: g("mC"), waist: g("mW"), topHip: g("mH"), shoulder: g("mSh"), sleeve: g("mSl"), collar: g("mNk"), armhole: g("mArm"), crossBack: g("mCb"),
-      bottomLength: g("bL"), bottomWaist: g("bW"), hip: g("bH"), thigh: g("bTh"), knee: g("bKn"), bottomMori: g("bBt"), notes: g("mNote")
-    }
-  });
-  document.querySelectorAll("#tab-cust input").forEach(i => i.value = "");
-  await startSync();
-  alert("Customer & Measurements Saved!");
+  try {
+    const g = id => (document.getElementById(id)?.value || "").trim();
+    const Name = g("cName"), Phone = g("cPhone");
+    if (!Name || !Phone) return alert("Enter Customer Name & Phone");
+    await fsAdd("Customers", {
+      Name, Phone,
+      measurements: {
+        topLength: g("mL"), chest: g("mC"), waist: g("mW"), topHip: g("mH"), shoulder: g("mSh"), sleeve: g("mSl"), collar: g("mNk"), armhole: g("mArm"), crossBack: g("mCb"),
+        bottomLength: g("bL"), bottomWaist: g("bW"), hip: g("bH"), thigh: g("bTh"), knee: g("bKn"), bottomMori: g("bBt"), notes: g("mNote")
+      }
+    });
+    document.querySelectorAll("#tab-cust input").forEach(i => i.value = "");
+    await startSync();
+    alert("Customer & Measurements Saved!");
+  } catch (e) { alert("Save Customer Error: " + e.message); }
 };
+
 
 
 window.saveOrder = async () => {
@@ -312,13 +315,16 @@ window.saveOrder = async () => {
 };
 
 window.saveTailor = async () => {
-  const tn = document.getElementById("tName"), tr = document.getElementById("tRole");
-  if (!tn.value.trim()) return alert("Enter Tailor Name");
-  await fsAdd("Tailors", { name: tn.value.trim(), role: tr.value.trim() || "All Garments" });
-  tn.value = ""; tr.value = "";
-  await startSync();
-  alert("Tailor Added!");
+  try {
+    const tn = document.getElementById("tName"), tr = document.getElementById("tRole");
+    if (!tn || !tn.value.trim()) return alert("Enter Tailor Name");
+    await fsAdd("Tailors", { name: tn.value.trim(), role: (tr?.value || "").trim() || "All Garments" });
+    tn.value = ""; if (tr) tr.value = "";
+    await startSync();
+    alert("Tailor Added!");
+  } catch (e) { alert("Save Tailor Error: " + e.message); }
 };
+
 
 window.delTailor = async id => { if (confirm("Remove tailor?")) { await fsDel("Tailors", id); await startSync(); } };
 window.delOrder = async id => { if (confirm("Delete order?")) { await fsDel("Orders", id); await startSync(); } };
@@ -331,7 +337,8 @@ function fillDrops() {
 
 window.drawCust = () => {
   const q = qCust.value.toLowerCase();
-  document.getElementById("cust-list").innerHTML = custs.filter(c => (c.Name||"").toLowerCase().includes(q) || (c.Phone||"").includes(q)).map(c => {
+    document.getElementById("cust-list").innerHTML = custs.filter(c => String(c.Name||"").toLowerCase().includes(q) || String(c.Phone||"").includes(q)).map(c => {
+
     const m = c.measurements || {};
     return `<div class="item"><strong>${c.Name}</strong> <span style="font-size:12px;color:#64748b">📞 ${c.Phone}</span>
       <div style="font-size:12px;margin-top:6px;color:#334155;line-height:1.5">
